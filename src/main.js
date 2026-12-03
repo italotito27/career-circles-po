@@ -202,7 +202,12 @@ function tourSteps() {
     { t: 'O objetivo', s: 'Primeiro, atender o máximo de pessoas (cada pessoa sem vaga custa uma multa de 1.700). Depois, o menor desencaixe total.',
       v: `<div class="formula">${tex('\\min Z = \\sum C_{ij}x_{ij} + P\\sum_i \\big(1-\\sum_j x_{ij}\\big)')}</div>`, l: ['#/modelo', 'Função objetivo'] },
     { t: 'As regras', s: 'No máximo um caminho por pessoa, nenhum caminho passa das vagas, só pares permitidos, e cada decisão é 0 ou 1.',
-      v: `<div class="rules"><span>R1 ${T('\\sum_j x_{ij}\\le 1')}</span><span>R2 ${T('\\sum_i x_{ij}\\le V_j')}</span><span>R3 ${T('x_{ij}\\le E_{ij}')}</span><span>R4 ${T('x_{ij}\\in\\{0,1\\}')}</span></div>`, l: ['#/modelo', 'Restrições e limites laterais'] },
+      v: `<div class="rules">${[
+        ['R1', '\\sum_j x_{ij} \\le 1', 'No máximo 1 caminho por pessoa'],
+        ['R2', '\\sum_i x_{ij} \\le V_j', 'Nenhum caminho passa das vagas'],
+        ['R3', 'x_{ij} \\le E_{ij}', 'Só pares permitidos'],
+        ['R4', 'x_{ij} \\in \\{0,1\\}', 'Decisão é sim ou não'],
+      ].map(([k, f, d]) => `<div class="rule"><b class="rk">${k}</b><div class="rf">${T(f)}</div><small>${d}</small></div>`).join('')}</div>`, l: ['#/modelo', 'Restrições e limites laterais'] },
     { t: 'Rodando no Excel Solver', s: 'A planilha monta as notas e as matrizes. O Solver minimiza Z (célula B70) mudando as 80 células de decisão, com as 4 restrições.',
       v: `<div class="solver-mini"><div><small>Objetivo</small><b>$B$70 · Mín.</b></div><div><small>Variáveis</small><b>$B$46:$F$61</b></div><div><small>Método</small><b>LP Simplex + bin</b></div></div>`, l: ['#/excel-solver', 'Configuração completa'] },
     { t: 'O resultado', s: `${res.allocated} de ${PEOPLE.length} pessoas recebem um caminho, ${first} com a 1ª opção. Todas as vagas são usadas.`,
