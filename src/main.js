@@ -8,6 +8,7 @@ import katex from 'katex';
 import './style.css';
 import { PATHS, PEOPLE, OBJECTIVES, BASE, SCENARIOS, LINKS } from './data.js';
 import { personaSvg } from './avatars.js';
+import { logoSvg } from './logo.js';
 import { solve, withParams, alternativeOptimum, bestIndividual, slacks, capacitySensitivity, round1 } from './model.js';
 
 // ---------------- estado ----------------
@@ -61,7 +62,7 @@ function shell() {
   document.getElementById('app').innerHTML = `
   <div class="layout">
     <aside class="side" id="side">
-      <div class="brand"><div class="brand-mark"><span></span></div><div><b>Career Circles</b><small>PO Aplicada • UFABC • Grupo 1</small></div></div>
+      <a class="brand" href="#/">${logoSvg(38)}<div><b>Career Circles</b><small>Otimizador de carreira · UFABC</small></div></a>
       <nav class="nav" id="nav">${ROUTES.map((r) => r.sec ? `<div class="nav-sec">${r.sec}</div>` : `<a href="#${r.path}" data-p="${r.path}"><span class="num">${r.n}</span>${r.label}</a>`).join('')}</nav>
       <div class="side-foot">Dados simulados para fins didáticos. Modelo idêntico ao do Excel Solver.</div>
     </aside>
@@ -135,16 +136,17 @@ function pageOverview() {
       <p>16 pessoas, 5 caminhos e só ${res.par.cap.reduce((a, z) => a + z, 0)} vagas. Um modelo de otimização decide a melhor distribuição para o grupo todo.</p>
     </div>
     <div class="choices">
-      <a class="choice" href="#/meu-proximo-passo">
-        <div class="ill stack">${pick3.map((k) => `<span>${personaSvg(k, 56)}</span>`).join('')}</div>
-        <b>Sou colaborador</b><span>Veja seu próximo passo e por que ele combina com você.</span><em>Entrar →</em></a>
-      <a class="choice" href="#/painel">
-        <div class="ill bars">${PATHS.map((p, j) => `<i style="height:${18 + res.used[j] * 9}px;background:${p.color}"></i>`).join('')}</div>
-        <b>Sou coordenador</b><span>Revise as indicações, os alertas e simule vagas.</span><em>Entrar →</em></a>
-      <a class="choice" href="#/como-funciona">
-        <div class="ill dots">${[1, 2, 3, 4, 5].map((n) => `<i>${n}</i>`).join('')}</div>
-        <b>Como funciona o modelo</b><span>Um passo a passo do cenário até o resultado no Solver.</span><em>Começar →</em></a>
+      <a class="choice c-colab" href="#/meu-proximo-passo">
+        <div class="ill-colab"><span class="big-av">${personaSvg(10, 104)}</span><div class="float-card"><small>Seu próximo passo</small><b>Training Path</b><span class="meter"><i style="width:76%"></i></span><em>76 de encaixe</em></div></div>
+        <div class="txt"><b>Sou colaborador</b><span>Descubra seu próximo passo e por que ele combina com você.</span><em class="go">Entrar →</em></div></a>
+      <a class="choice c-coord" href="#/painel">
+        <div class="ill-coord">${PATHS.map((p, j) => `<div class="mcol"><i style="background:${['#2A9D8F', '#3B82F6', '#E9B10A', '#F97316', '#EF4444'][j]}"></i>${PEOPLE.map((_, i) => i).filter((i) => res.alloc[i] === j).map((i) => `<span>${personaSvg(i, 26)}</span>`).join('')}</div>`).join('')}</div>
+        <div class="txt"><b>Sou coordenador</b><span>Revise as indicações, resolva alertas e simule vagas.</span><em class="go">Entrar →</em></div></a>
     </div>
+    <a class="model-band" href="#/como-funciona">
+      <div class="txt"><small>Para entender</small><b>Como funciona o modelo</b><span>10 passos rápidos, do problema até o resultado no Excel Solver.</span><em class="go">Começar o tour →</em></div>
+      <ol class="band-bubbles">${['Cenário', 'Dados', 'Encaixe', 'Regras', 'Solver', 'Resultado'].map((t, k) => `<li><i>${k + 1}</i><small>${t}</small></li>`).join('')}</ol>
+    </a>
     <div class="crowd">
       <div class="crowd-h"><b>Participantes do Ciclo 1</b><span>Toque em alguém para ver a tela dessa pessoa</span></div>
       <div class="crowd-g">${PEOPLE.map((p, i) => `<button class="pp ${p.D ? '' : 'off'}" data-act="me" data-v="${i}" title="${p.id}${p.D ? '' : ' · indisponível'}"><span class="ring-av">${personaSvg(i, 52)}</span><small>${p.id}</small></button>`).join('')}</div>

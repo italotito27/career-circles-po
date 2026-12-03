@@ -1,7 +1,7 @@
 // 16 bonequinhos originais (um por participante), desenhados em SVG.
 const SKIN = ['#F3CDB0', '#E2AE88', '#C68A62', '#9C6644', '#74462B', '#F7DCC6'];
 const HAIR = ['#2B1D14', '#5A3A22', '#8C5A2B', '#D2A55B', '#161616', '#7A7A7A', '#A8432B'];
-const BG = ['#DCEFEC', '#E3E7F2', '#F7E6DC', '#FBF3E2', '#E9E2F3', '#E2F0E6'];
+const BG = ['#7FCDC2', '#9DB4F0', '#F5A882', '#F3CF6A', '#BBA4EC', '#93D3A2'];
 const SHIRT = ['#264653', '#1F7A70', '#8A6D0F', '#B4521C', '#B23A26', '#2A3C6B', '#5B4A8A', '#3F6B3A'];
 
 // estilo de cabelo: 0 curto, 1 comprido, 2 crespo/black, 3 coque, 4 raspado, 5 franja lateral, 6 rabo de cavalo, 7 careca com barba
