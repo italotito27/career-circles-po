@@ -1,0 +1,14 @@
+# dependências e build
+node_modules/
+dist/
+# segredos e configurações locais (nunca versionar)
+.env
+.env.*
+*.pem
+*.key
+.npmrc
+# sistema / editor
+.DS_Store
+.vscode/
+.idea/
+*.log
