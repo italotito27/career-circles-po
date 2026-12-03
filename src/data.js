@@ -3,10 +3,10 @@
 
 export const PATHS = [
   { id: 'mentee', name: 'Mentee', short: 'Mentee', color: '#264653', desc: 'Receber mentoria de alguém mais experiente. O par mentor–mentee continua sendo definido pelo sistema Avature.' },
-  { id: 'mentor', name: 'Mentor', short: 'Mentor', color: '#2a9d8f', desc: 'Passar a orientar outros colaboradores. Exige experiência e critério de mentor.' },
-  { id: 'lider', name: 'Líder CC', short: 'Líder', color: '#c9a227', desc: 'Conduzir uma roda do próprio Career Circles. Exige pré-requisito de liderança.' },
-  { id: 'training', name: 'Training Path', short: 'Training', color: '#e07a3f', desc: 'Seguir uma trilha de formação estruturada (capacidade tratada de forma agregada).' },
-  { id: 'market', name: 'Project Marketplace', short: 'Marketplace', color: '#e76f51', desc: 'Trabalhar num projeto temporário em outra área. Sazonal: só abre no Ciclo 1.' },
+  { id: 'mentor', name: 'Mentor', short: 'Mentor', color: '#1F7A70', desc: 'Passar a orientar outros colaboradores. Exige experiência e critério de mentor.' },
+  { id: 'lider', name: 'Líder CC', short: 'Líder', color: '#8A6D0F', desc: 'Conduzir uma roda do próprio Career Circles. Exige pré-requisito de liderança.' },
+  { id: 'training', name: 'Training Path', short: 'Training', color: '#B4521C', desc: 'Seguir uma trilha de formação estruturada (capacidade tratada de forma agregada).' },
+  { id: 'market', name: 'Project Marketplace', short: 'Marketplace', color: '#B23A26', desc: 'Trabalhar num projeto temporário em outra área. Sazonal: só abre no Ciclo 1.' },
 ];
 
 export const OBJECTIVES = [

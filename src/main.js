@@ -1,3 +1,8 @@
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import '@fontsource/space-grotesk/600.css';
+import '@fontsource/space-grotesk/700.css';
 import 'katex/dist/katex.min.css';
 import katex from 'katex';
 import './style.css';
@@ -29,20 +34,25 @@ function current() {
   return cache[key];
 }
 
+// ---------------- estado de interface ----------------
+const ui = { me: 10, status: {}, simJ: 2, simD: 1, approved: false };
+
 // ---------------- navegação ----------------
 const ROUTES = [
-  { sec: 'O problema' },
-  { path: '/', label: 'Visão geral', n: 1, render: pageOverview },
-  { path: '/participantes', label: 'Participantes', n: 2, render: pagePeople },
-  { path: '/parametros', label: 'Parâmetros', n: 3, render: pageParams },
-  { sec: 'O modelo' },
-  { path: '/modelo', label: 'Modelo matemático', n: 4, render: pageModel },
-  { path: '/compatibilidade', label: 'Compatibilidade', n: 5, render: pageCompat },
-  { path: '/excel-solver', label: 'Excel e Solver', n: 6, render: pageSolver },
-  { sec: 'Resultados' },
-  { path: '/otimizacao', label: 'Otimização e análise', n: 7, render: pageOpt },
-  { path: '/cenarios', label: 'Cenários e sensibilidade', n: 8, render: pageScen },
-  { path: '/portfolio', label: 'Portfólio', n: 9, render: pagePortfolio },
+  { path: '/', label: 'Início', n: '•', render: pageOverview },
+  { sec: 'Para o colaborador' },
+  { path: '/meu-proximo-passo', label: 'Meu próximo passo', n: 'A', render: pageMe },
+  { sec: 'Para a coordenação' },
+  { path: '/painel', label: 'Painel do ciclo', n: 'B', render: pagePanel },
+  { sec: 'Como o modelo decide' },
+  { path: '/participantes', label: 'Participantes', n: 1, render: pagePeople },
+  { path: '/parametros', label: 'Parâmetros', n: 2, render: pageParams },
+  { path: '/modelo', label: 'Modelo matemático', n: 3, render: pageModel },
+  { path: '/compatibilidade', label: 'Compatibilidade', n: 4, render: pageCompat },
+  { path: '/excel-solver', label: 'Excel e Solver', n: 5, render: pageSolver },
+  { path: '/otimizacao', label: 'Otimização e análise', n: 6, render: pageOpt },
+  { path: '/cenarios', label: 'Cenários e sensibilidade', n: 7, render: pageScen },
+  { path: '/portfolio', label: 'Portfólio', n: 8, render: pagePortfolio },
 ];
 
 function shell() {
@@ -65,19 +75,34 @@ function shell() {
     </main>
   </div>`;
   document.getElementById('scen').addEventListener('change', (e) => { scenarioId = e.target.value; if (scenarioId === 'CUSTOM' && !custom) custom = { ...BASE }; render(); });
+  document.getElementById('page').addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    const act = el.dataset.act, v = el.dataset.v;
+    if (act === 'status') ui.status[ui.me] = v || null;
+    if (act === 'simj') ui.simJ = +v;
+    if (act === 'simd') ui.simD = +v;
+    if (act === 'approve') ui.approved = v === '1';
+    if (act === 'me') { ui.me = +v; location.hash = '#/meu-proximo-passo'; return; }
+    render();
+  });
+  document.getElementById('page').addEventListener('change', (e) => {
+    if (e.target.id === 'me-sel') { ui.me = +e.target.value; render(); }
+  });
   document.getElementById('menu').addEventListener('click', () => document.getElementById('side').classList.toggle('open'));
 }
+let lastPath = null;
 function render() {
   const path = location.hash.replace(/^#/, '') || '/';
-  const route = ROUTES.find((r) => r.path === path) || ROUTES[1];
+  const route = ROUTES.find((r) => r.path === path) || ROUTES[0];
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.p === route.path));
-  document.getElementById('crumb').textContent = `${route.n} · ${route.label}`;
+  document.getElementById('crumb').textContent = route.label;
   document.getElementById('scen').value = scenarioId;
   document.getElementById('side').classList.remove('open');
   document.getElementById('page').innerHTML = route.render();
   route.after?.();
   if (route.path === '/parametros') bindParams();
-  window.scrollTo(0, 0);
+  if (route.path !== lastPath) window.scrollTo(0, 0);
+  lastPath = route.path;
 }
 
 // ---------------- componentes ----------------
@@ -106,6 +131,12 @@ function pageOverview() {
     <p>16 participantes do Career Circles precisam de um próximo passo. Há 5 caminhos e só 15 vagas. Este modelo decide, de uma vez, a melhor distribuição para o grupo, respeitando interesses, pré-requisitos, disponibilidade e vagas.</p>
     <div class="people">${PEOPLE.map((p) => `<span class="${p.D ? '' : 'off'}" title="${p.id}"></span>`).join('')}</div>
   </section>
+
+  <div class="entry">
+    <a href="#/meu-proximo-passo"><div class="av" style="background:#DCEFEC;color:#0F5F58">CO</div><b>Sou colaborador</b><span>Qual é o meu próximo passo, por que esse e o que faço agora.</span><span class="go">Meu próximo passo →</span></a>
+    <a href="#/painel"><div class="av" style="background:#F7E6DC;color:#8A3A12">PC</div><b>Sou da coordenação</b><span>As vagas fecham? Quem ficou de fora? Onde vale abrir uma vaga?</span><span class="go" style="color:#8A3A12">Painel do ciclo →</span></a>
+    <a href="#/modelo"><div class="av" style="background:#E3E7F2;color:#2A3C6B">AV</div><b>Quero ver o método</b><span>Função objetivo, variáveis, restrições, limites, Excel e Solver.</span><span class="go" style="color:#2A3C6B">Como o modelo decide →</span></a>
+  </div>
 
   <div class="grid g4">
     ${kpi(`${res.allocated}/${PEOPLE.length}`, 'participantes com indicação', `cobertura de ${pct(res.coverage)}`, 'ok')}
@@ -385,6 +416,142 @@ function pagePortfolio() {
   <p>Artigo de referência usado pelo grupo: <a href="${LINKS.referencia}" target="_blank" rel="noopener">doi.org/10.1016/j.ejor.2022.08.008</a>.</p>
   <h2>Premissas e limitações</h2>
   <ul class="small"><li>Interesses, requisitos, pesos e vagas são simulados; a base de Mentoring maquiada não comprova participação real.</li><li>Não há dados de aceite, inscrição ou resultado posterior: o modelo recomenda, mas não mede efetividade.</li><li>Disponibilidade é geral por pessoa; idioma e fuso horário ainda não são restrições.</li><li>Training Path é tratado de forma agregada.</li></ul>`;
+}
+
+
+// ---------------- colaborador: meu próximo passo ----------------
+const GROUP_COLORS = ['#0F5F58', '#2A3C6B', '#8A3A12', '#5B4A8A'];
+function avatarHtml(p, size = 72) {
+  const g = (+p.group.slice(-2) - 1) % GROUP_COLORS.length;
+  return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size / 3)}px;background:${GROUP_COLORS[g]}" aria-hidden="true">${+p.id.slice(2)}</div>`;
+}
+function reasonNot(i, j, res) {
+  const p = PEOPLE[i], c = res.M[i][j], par = res.par;
+  if (!p.D) return 'você está indisponível neste ciclo';
+  if (!c.open) return 'fechado neste ciclo';
+  if (p.I[j] < par.imin) return p.I[j] === 0 ? 'você marcou interesse 0' : `interesse abaixo do mínimo (${par.imin})`;
+  if (!p.R[j]) return 'falta pré-requisito';
+  return '';
+}
+function pageMe() {
+  const { res } = current();
+  const i = ui.me, p = PEOPLE[i], par = res.par, M = res.M, j = res.alloc[i];
+  const best = bestIndividual(M), b = best[i];
+  const st = ui.status[i] || null;
+  const sel = `<label class="pick">Ver como <select id="me-sel" class="who-sel">${PEOPLE.map((q, k) => `<option value="${k}" ${k === i ? 'selected' : ''}>${q.id}</option>`).join('')}</select></label>`;
+  const head = (title) => `<div class="who">${avatarHtml(p)}<div><div class="meta">Participante ${p.id} · ${p.job} · ${p.region} · objetivo: <b style="color:var(--ink)">${OBJECTIVES[p.obj].pt}</b></div><h1>${title}</h1></div>${sel}</div>`;
+  const ranked = PATHS.map((_, k) => k).sort((a, z) => (M[i][z].E - M[i][a].E) || (M[i][z].S - M[i][a].S));
+  const options = `<div class="panel"><h3>Seu encaixe em cada caminho</h3>${ranked.map((k) => {
+    const c = M[i][k];
+    const note = !c.E ? reasonNot(i, k, res) : k === j ? 'Sua indicação' : k === b ? 'Melhor encaixe · vagas preenchidas neste ciclo' : 'Elegível';
+    return `<div class="opt"><div class="row"><span>${dot(k)}<b>${PATHS[k].name}</b></span><b>${c.E ? fmt(c.S) : '—'}</b></div><div class="track"><i style="width:${c.E ? c.S : 0}%;background:${PATHS[k].color}"></i></div><small>${note}</small></div>`;
+  }).join('')}<p class="small" style="margin:12px 0 0"><a href="#/modelo">Como esse encaixe é calculado →</a></p></div>`;
+  const cycle = `<div class="panel"><h3>Seu ciclo</h3><div class="steps5">
+    <div><i style="background:var(--teal)"></i><b>Inscrição</b><span class="muted">concluída</span></div>
+    <div><i style="background:var(--teal)"></i><b>Rodas de conversa</b><span class="muted">concluídas</span></div>
+    <div><i style="background:var(--orange)"></i><b>Indicação</b><span style="color:var(--orange);font-weight:600">você está aqui</span></div>
+    <div><i></i><b>Início do caminho</b><span class="muted">após o aceite</span></div>
+    <div><i></i><b>Próximo ciclo</b><span class="muted">nova indicação</span></div></div></div>`;
+
+  if (j < 0) {
+    const why = !p.D ? 'Você marcou indisponibilidade para este ciclo, então o modelo não fez indicação. Nada se perdeu: seu perfil entra de novo no próximo ciclo.' : 'Todos os caminhos em que você é elegível ficaram com as vagas preenchidas por encaixes melhores neste ciclo.';
+    return `${head('Neste ciclo, você não recebeu indicação.')}
+    <div class="split"><div class="a"><div class="panel"><h2>Por quê?</h2><p>${why}</p><div class="actions"><button class="btn big" data-act="status" data-v="talk">Quero conversar com a coordenação</button></div>
+    ${st === 'talk' ? `<div class="done" style="background:var(--blue-bg);color:#1E2C52;margin-top:12px"><span><b>Pedido enviado.</b> A coordenação vai entrar em contato.</span><button data-act="status" data-v="">Desfazer</button></div>` : ''}</div>${cycle}</div>
+    <div class="b">${options}</div></div>`;
+  }
+
+  const c = M[i][j], [wI, wA, wR] = par.weights;
+  const parts = [
+    ['Seu interesse', `(você marcou ${p.I[j]} de 5)`, wI * 20 * p.I[j], wI * 100],
+    ['Alinhamento com o seu objetivo', `(${OBJECTIVES[p.obj].pt})`, wA * c.A, wA * 100],
+    ['Pré-requisitos', p.R[j] ? '(você cumpre)' : '(não cumpre)', wR * 100 * p.R[j], wR * 100],
+  ];
+  const col = PATHS[j].color, isBest = b === j;
+  let why = '';
+  if (!isBest && b >= 0) {
+    const contenders = best.filter((x) => x === b).length;
+    const cap2 = [...par.cap]; cap2[b] += 1;
+    const next = solve(withParams({ ...par, cap: cap2 })).alloc[i] === b;
+    why = `<div class="panel warm"><h3>E a sua 1ª opção, ${PATHS[b].name}?</h3>
+      <p class="small">${PATHS[b].name} teria o melhor encaixe para você (${fmt(M[i][b].S)}). Mas havia <b>${par.cap[b]} ${par.cap[b] === 1 ? 'vaga' : 'vagas'}</b> e <b>${contenders} pessoas</b> com ela como melhor opção.</p>
+      <p class="small">O modelo distribui as vagas para o grupo todo ter o melhor encaixe possível. A diferença para você foi de ${fmt(M[i][b].S - c.S)} pontos de encaixe.</p>
+      ${next ? `<div style="background:#fff;border-radius:12px;padding:12px 14px" class="small"><b style="color:var(--gold)">Você é a próxima indicação.</b> Se uma vaga extra de ${PATHS[b].name} abrir neste ciclo, o modelo indica você.</div>` : ''}</div>`;
+  }
+  const status = st === 'accepted'
+    ? `<div class="done" style="background:var(--teal-bg);color:#0B3F3B"><span><b>Indicação aceita.</b> A coordenação recebe a confirmação e libera seu início.</span><button data-act="status" data-v="">Desfazer</button></div>`
+    : st === 'talk'
+      ? `<div class="done" style="background:var(--blue-bg);color:#1E2C52"><span><b>Pedido enviado.</b> A coordenação vai marcar uma conversa. Se você recusar, o modelo roda de novo sem esse par.</span><button data-act="status" data-v="">Desfazer</button></div>`
+      : `<div class="actions"><button class="btn big" data-act="status" data-v="accepted">Aceitar indicação</button><button class="btn big light" data-act="status" data-v="talk">Quero conversar com a coordenação</button></div><div class="small muted">A indicação é uma sugestão: você pode recusar.</div>`;
+  return `${head(isBest ? 'Boa notícia: você ficou com a sua 1ª opção.' : 'Seu próximo passo está pronto.')}
+  <div class="split"><div class="a">
+    <div class="rec"><div class="top" style="background:${col}"><div><div class="lbl">Indicação do ciclo</div><div class="path">${PATHS[j].name}</div><p>${PATHS[j].desc}</p></div>
+      <div class="ring" style="background:conic-gradient(#fff 0 ${c.S}%, rgba(255,255,255,.25) 0)" role="img" aria-label="Encaixe de ${fmt(c.S)} de 100"><div style="background:${col}"><b>${Math.round(c.S)}</b><span>de 100</span></div></div></div>
+      <div class="body"><h3 style="margin:0">Por que esse caminho combina com você</h3>
+        ${parts.map(([l, h, v, m]) => `<div class="part"><div class="row"><span>${l} <span class="muted">${h}</span></span><b>${fmt(v)} / ${fmt(m, 0)}</b></div><div class="track"><i style="width:${m ? (v / m) * 100 : 0}%;background:${col}"></i></div></div>`).join('')}
+        ${status}</div></div>
+    ${cycle}</div>
+    <div class="b">${why}${options}</div></div>`;
+}
+
+// ---------------- coordenação: painel do ciclo ----------------
+function pagePanel() {
+  const { res, alt } = current();
+  const par = res.par, M = res.M, best = bestIndividual(M);
+  const allocIdx = res.alloc.map((_, i) => i).filter((i) => res.alloc[i] >= 0);
+  const first = allocIdx.filter((i) => res.alloc[i] === best[i]).length;
+  const meanS = res.allocated ? 100 - res.cost / res.allocated : 0;
+  const full = res.used.filter((u, j) => par.cap[j] > 0 && u >= par.cap[j]).length;
+  const board = PATHS.map((p, j) => {
+    const ids = PEOPLE.map((_, i) => i).filter((i) => res.alloc[i] === j);
+    return `<div class="col"><div class="hd" style="background:${p.color}"><b>${p.name}</b><small>${res.used[j]} de ${par.cap[j]} vagas</small></div><div class="bd">${ids.map((i) => {
+      const f = best[i] === j;
+      return `<div class="chip"><div class="row"><a href="#/meu-proximo-passo" data-act="me" data-v="${i}"><b>${PEOPLE[i].id}</b></a><b>${fmt(M[i][j].S)}</b></div><small style="color:${f ? 'var(--teal)' : '#8A4B0B'}">${f ? '1ª opção' : '2ª opção ou mais'}</small></div>`;
+    }).join('') || '<small class="muted">Nenhuma indicação</small>'}</div></div>`;
+  }).join('');
+  const alerts = [];
+  PEOPLE.forEach((p, i) => { if (res.alloc[i] < 0) alerts.push(`<div class="alert" style="background:var(--orange-bg)"><b>${p.id} sem indicação.</b> ${p.D ? 'Não houve vaga elegível suficiente.' : 'Indisponível no ciclo (D = 0). Não faltou vaga: reavaliar no próximo ciclo.'}</div>`); });
+  PATHS.forEach((p, j) => {
+    const want = best.filter((x) => x === j).length;
+    if (want > par.cap[j]) {
+      const moved = allocIdx.filter((i) => best[i] === j && res.alloc[i] !== j);
+      alerts.push(`<div class="alert" style="background:var(--gold-bg)"><b>${p.name} disputado.</b> ${want} pessoas com a 1ª opção para ${par.cap[j]} ${par.cap[j] === 1 ? 'vaga' : 'vagas'}.${moved.length ? ` ${moved.map((i) => `${PEOPLE[i].id} foi para ${PATHS[res.alloc[i]].name} (−${fmt(M[i][j].S - M[i][res.alloc[i]].S)})`).join('; ')}.` : ''}</div>`);
+    }
+  });
+  if (alt) alerts.push(`<div class="alert" style="background:var(--blue-bg)"><b>Empate possível.</b> ${alt.diff.map((i) => PEOPLE[i].id).join(' e ')} podem trocar de caminho com o mesmo resultado. Você decide.</div>`);
+  // simulador
+  const sj = ui.simJ, sd = ui.simD;
+  const cap2 = [...par.cap]; cap2[sj] = Math.max(0, cap2[sj] + sd);
+  const r2 = solve(withParams({ ...par, cap: cap2 }));
+  const dC = r2.cost - res.cost;
+  const lost = PEOPLE.map((_, i) => i).filter((i) => res.alloc[i] >= 0 && r2.alloc[i] < 0);
+  const gained = PEOPLE.map((_, i) => i).filter((i) => r2.alloc[i] === sj && res.alloc[i] !== sj && res.alloc[i] >= 0 && best[i] === sj);
+  let simText;
+  if (cap2[sj] === par.cap[sj]) simText = 'O caminho já está com 0 vagas.';
+  else if (lost.length) simText = `${lost.map((i) => PEOPLE[i].id).join(', ')} ${lost.length > 1 ? 'ficam' : 'fica'} sem indicação.`;
+  else if (r2.allocated > res.allocated) simText = `Mais ${r2.allocated - res.allocated} ${r2.allocated - res.allocated > 1 ? 'pessoas recebem' : 'pessoa recebe'} indicação.`;
+  else if (Math.abs(dC) < 1e-9) simText = 'Nada muda. Nenhum participante ganharia com essa vaga.';
+  else simText = `O encaixe do grupo melhora ${fmt(-dC)} pontos.${gained.length ? ` ${gained.map((i) => PEOPLE[i].id).join(', ')} passa para a 1ª opção.` : ''}`;
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px">
+    <div><div class="muted small">${scenarioLabel()} · ${PEOPLE.length} participantes · ${PATHS.length} caminhos · ${par.cap.reduce((a, z) => a + z, 0)} vagas</div><h1 style="margin:4px 0 0">Indicações prontas para revisão</h1></div>
+    ${ui.approved ? `<button class="btn big" style="background:var(--teal-bg);color:#0B3F3B" data-act="approve" data-v="0">Indicações enviadas · desfazer</button>` : `<button class="btn big" data-act="approve" data-v="1">Aprovar e enviar ${res.allocated} indicações</button>`}
+  </div>
+  <div class="grid g4">
+    ${kpi(`${res.allocated}/${PEOPLE.length}`, 'com indicação', `cobertura de ${pct(res.coverage)}`, 'ok')}
+    ${kpi(fmt(meanS), 'encaixe médio (de 100)', 'score S médio dos indicados')}
+    ${kpi(int(first), 'receberam a 1ª opção', `${res.allocated - first} ficaram com outra opção`)}
+    ${kpi(`${full}/${PATHS.length}`, 'caminhos lotados', `Z = ${fmt(res.Z)}`)}
+  </div>
+  <div class="board" style="margin-top:18px" aria-label="Indicações por caminho">${board}</div><p class="small muted" style="margin:8px 0 18px">Clique em um participante para ver a tela dele.</p>
+  <div class="grid g2" style="align-items:start">
+    <div class="panel"><h3>Precisa da sua atenção</h3>${alerts.join('') || '<p class="small muted">Nada pendente.</p>'}</div>
+    <div class="sim"><h2>E se eu mudar uma vaga?</h2>
+      <div class="pills" role="group" aria-label="Caminho">${PATHS.map((p, j) => `<button data-act="simj" data-v="${j}" aria-pressed="${j === sj}">${p.short}</button>`).join('')}</div>
+      <div class="pm"><button class="p" data-act="simd" data-v="1" aria-pressed="${sd > 0}">+1 vaga</button><button class="m" data-act="simd" data-v="-1" aria-pressed="${sd < 0}">−1 vaga</button></div>
+      <div class="out"><small>${PATHS[sj].name}: ${par.cap[sj]} → ${cap2[sj]} vagas</small><div class="n"><div><b>${r2.allocated}/${PEOPLE.length}</b><small>com indicação</small></div><div><b>${fmt(r2.Z)}</b><small>Z (hoje ${fmt(res.Z)})</small></div></div>${simText}</div>
+    </div>
+  </div>`;
 }
 
 window.__setScen = (id) => { scenarioId = id; location.hash = '#/otimizacao'; render(); };

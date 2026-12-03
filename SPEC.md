@@ -97,19 +97,20 @@ Documento de especificação para qualquer pessoa (ou agente de IA) **reproduzir
 
 ## 5. Páginas
 
-1. **Visão geral** — hero, KPIs, contexto, 5 caminhos com vagas, objetivo, atalhos.
-2. **Participantes** — 16 perfis (região, objetivo, disponibilidade, I/R por caminho).
-3. **Parâmetros** — editáveis (pesos, I_min, P, ciclo, vagas) → cenário "Personalizado"; botão Restaurar; mapa de objetivos A_ij.
-4. **Modelo matemático** — passos 1 a 9.
-5. **Compatibilidade** — matriz C_ij com bloqueados e solução destacada.
-6. **Excel e Solver** — link, configuração, passo a passo, abas, espaço para prints.
-7. **Otimização e análise** — KPIs, uso das vagas, decisão, tabela por pessoa (melhor opção individual?), análise crítica, restrições no ótimo, aplicação prática.
-8. **Cenários e sensibilidade** — S0–S5, alerta de comparação, ±1 vaga, I_min, P.
-9. **Portfólio** — Etapas 1–4, materiais, referência (DOI 10.1016/j.ejor.2022.08.008), limitações.
+O site é organizado por quem usa (estudo de UX: colaborador, coordenação, avaliação).
 
-Seletor de cenário global no topo; roteamento por hash (funciona no GitHub Pages); `localStorage` só para lembrar os parâmetros personalizados (com try/catch).
+**Início** — contexto, KPIs, os 5 caminhos e três entradas: "Sou colaborador", "Sou da coordenação", "Quero ver o método".
 
----
+**Para o colaborador**
+- **Meu próximo passo** — seletor de participante; caminho indicado com o *encaixe* S (0–100) decomposto nos três pesos; quando não é a 1ª opção, explica a disputa sem expor colegas ("N vagas, M pessoas com a mesma 1ª opção") e diz se a pessoa seria a próxima indicação com +1 vaga (calculado resolvendo o modelo); encaixe em todos os caminhos com o motivo de inelegibilidade; ações Aceitar / Quero conversar; linha do tempo do ciclo. O custo C = 100 − S só aparece na área técnica.
+
+**Para a coordenação**
+- **Painel do ciclo** — KPIs, quadro com as indicações por caminho (1ª opção ou não, clique abre a tela da pessoa), alertas gerados pelo modelo (sem indicação, caminhos disputados, ótimo alternativo) e simulador "E se eu mudar uma vaga?" que reotimiza ao vivo (±1 vaga por caminho).
+
+**Como o modelo decide** (avaliação)
+1. Participantes · 2. Parâmetros (editáveis, cenário Personalizado, Restaurar) · 3. Modelo matemático (passos 1–9) · 4. Compatibilidade · 5. Excel e Solver · 6. Otimização e análise crítica · 7. Cenários e sensibilidade · 8. Portfólio.
+
+Seletor de cenário global (S0–S5 e Personalizado) vale para todas as telas; roteamento por hash; `localStorage` só para parâmetros personalizados (try/catch). Visual: fundo #F6F4EF, tinta #16213A, Inter + Space Grotesk (auto-hospedadas via @fontsource), cores dos caminhos com contraste AA para texto branco.
 
 ## 6. Pendências do grupo
 - Adicionar os prints do Solver em `public/solver-parametros.png` e `public/solver-resultado.png` e trocar os placeholders na página Excel e Solver.
