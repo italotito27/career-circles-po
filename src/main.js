@@ -140,11 +140,11 @@ function pageOverview() {
         <div class="ill-colab"><span class="big-av">${personaSvg(10, 104)}</span><div class="float-card"><small>Seu próximo passo</small><b>Training Path</b><span class="meter"><i style="width:76%"></i></span><em>76 de encaixe</em></div></div>
         <div class="txt"><b>Sou colaborador</b><span>Descubra seu próximo passo e por que ele combina com você.</span><em class="go">Entrar →</em></div></a>
       <a class="choice c-coord" href="#/painel">
-        <div class="ill-coord">${PATHS.map((p, j) => `<div class="mcol"><i style="background:${['#2A9D8F', '#3B82F6', '#E9B10A', '#F97316', '#EF4444'][j]}"></i>${PEOPLE.map((_, i) => i).filter((i) => res.alloc[i] === j).map((i) => `<span>${personaSvg(i, 26)}</span>`).join('')}</div>`).join('')}</div>
+        <div class="ill-coord"><div class="cols">${PATHS.map((p, j) => `<div class="mcol"><i style="background:${['#2A9D8F', '#3B82F6', '#E9B10A', '#F97316', '#EF4444'][j]}"></i>${PEOPLE.map((_, i) => i).filter((i) => res.alloc[i] === j).map((i) => `<span>${personaSvg(i, 26)}</span>`).join('')}</div>`).join('')}</div></div>
         <div class="txt"><b>Sou coordenador</b><span>Revise as indicações, resolva alertas e simule vagas.</span><em class="go">Entrar →</em></div></a>
     </div>
     <a class="model-band" href="#/como-funciona">
-      <div class="txt"><small>Para entender</small><b>Como funciona o modelo</b><span>10 passos rápidos, do problema até o resultado no Excel Solver.</span><em class="go">Começar o tour →</em></div>
+      <div class="lead-row"><div class="qm" aria-hidden="true">?</div><div class="txt"><small>Para entender</small><b>Como funciona o modelo?</b><span>10 passos rápidos, do problema até o resultado no Excel Solver.</span><em class="go">Começar o tour →</em></div></div>
       <ol class="band-bubbles">${['Cenário', 'Dados', 'Encaixe', 'Regras', 'Solver', 'Resultado'].map((t, k) => `<li><i>${k + 1}</i><small>${t}</small></li>`).join('')}</ol>
     </a>
     <div class="crowd">
@@ -189,7 +189,7 @@ function pageTour() {
   const steps = tourSteps(); const k = Math.min(ui.tour, steps.length - 1); const st = steps[k];
   const last = k === steps.length - 1;
   return `
-  <h1 style="margin-bottom:6px">Como funciona o modelo</h1>
+  <h1 style="margin-bottom:6px">Como funciona o modelo?</h1>
   <p class="lead">Dez passos, do problema ao resultado. Clique nas bolhas ou use Próximo.</p>
   <ol class="bubbles">${steps.map((s, i) => `<li><button data-act="tour" data-v="${i}" class="${i === k ? 'on' : i < k ? 'past' : ''}" aria-current="${i === k ? 'step' : 'false'}" title="${s.t}"><span>${i + 1}</span></button><small>${s.t}</small></li>`).join('')}</ol>
   <div class="tour-card">
