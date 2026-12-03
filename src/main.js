@@ -147,10 +147,10 @@ function pageOverview() {
     </div>
     <div class="choices">
       <a class="choice c-colab" href="#/meu-proximo-passo">
-        <div class="ill-colab"><div class="stairs"><i></i><i></i><i></i><span class="climber">${personaSvg(2, 62)}</span><div class="step-tag"><div class="sr" style="background:conic-gradient(#F97316 0 98%, #F1E4D8 0)"><span>98</span></div><div><small>Próximo passo</small><b>Training Path</b></div></div></div></div>
+        <div class="ill-colab"><span class="bub b1"></span><span class="bub b2"></span><div class="duo"><span class="big-av">${personaSvg(10, 132)}</span><div class="float-card"><small>Próximo passo</small><b>Training Path</b><span class="meter"><i style="width:76%"></i></span><em>76 de encaixe</em></div></div></div>
         <div class="txt"><b>Sou colaborador</b><span>Descubra seu próximo passo e por que ele combina com você.</span><em class="go">Entrar →</em></div></a>
       <a class="choice c-coord" href="#/painel">
-        <div class="ill-coord"><div class="cols">${PATHS.map((p, j) => `<div class="mcol"><i style="background:${['#2A9D8F', '#3B82F6', '#E9B10A', '#F97316', '#EF4444'][j]}"></i>${PEOPLE.map((_, i) => i).filter((i) => res.alloc[i] === j).map((i) => `<span>${personaSvg(i, 26)}</span>`).join('')}</div>`).join('')}</div></div>
+        <div class="ill-coord"><span class="bub b1"></span><span class="bub b2"></span><div class="cols">${PATHS.map((p, j) => `<div class="mcol"><i style="background:${['#2A9D8F', '#3B82F6', '#E9B10A', '#F97316', '#EF4444'][j]}"></i>${PEOPLE.map((_, i) => i).filter((i) => res.alloc[i] === j).map((i) => `<span>${personaSvg(i, 26)}</span>`).join('')}</div>`).join('')}</div></div>
         <div class="txt"><b>Sou coordenador</b><span>Revise as indicações, resolva alertas e simule vagas.</span><em class="go">Entrar →</em></div></a>
     </div>
     <a class="model-band" href="#/como-funciona">

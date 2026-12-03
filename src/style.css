@@ -313,3 +313,33 @@ tr.hl td { background: var(--orange-bg); }
   .step-tag .sr { width: 34px; height: 34px; } .step-tag .sr span { width: 26px; height: 26px; font-size: 11px; }
   .step-tag b { font-size: 14px; }
 }
+
+/* ---------- revisão 3: hero em uma linha, cartões bubble, menu em pílulas ---------- */
+.home { gap: 22px; }
+.home-hero { gap: 8px; padding-top: 4px; }
+.home-hero .tag { font-size: 11px; opacity: .85; }
+.home-hero h1 { font-size: clamp(28px, 3.1vw, 42px); max-width: none; white-space: nowrap; line-height: 1.1; }
+.home-hero p { font-size: 15px; opacity: .62; max-width: 560px; }
+@media (max-width: 1100px) { .home-hero h1 { white-space: normal; text-wrap: balance; } }
+
+.choice.c-colab, .choice.c-coord { border-radius: 32px; min-height: 0; padding: 10px; }
+.ill-colab, .ill-coord { height: 172px; border-radius: 24px; position: relative; overflow: hidden; }
+.choice .txt { padding: 16px 18px 14px; }
+.choice .txt b { font-size: 26px; } .choice .txt span { margin-bottom: 12px; }
+.bub { position: absolute; border-radius: 50%; background: rgba(255,255,255,.08); pointer-events: none; }
+.bub.b1 { width: 160px; height: 160px; left: -40px; top: -50px; } .bub.b2 { width: 110px; height: 110px; right: -24px; bottom: -40px; background: rgba(255,255,255,.1); }
+.duo { position: relative; display: flex; align-items: center; }
+.ill-colab .big-av { width: 132px; height: 132px; border-width: 5px; margin-right: -22px; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+.ill-colab .float-card { width: 150px; padding: 10px 12px 10px 30px; border-radius: 14px; gap: 3px; align-self: flex-end; margin-bottom: 6px; }
+.ill-colab .float-card small { font-size: 9px; } .ill-colab .float-card b { font-size: 15px; } .ill-colab .float-card em { font-size: 11px; }
+.choice .go { border-radius: 999px; padding: 10px 18px; }
+.model-band { border-radius: 32px; }
+
+/* menu lateral em pílulas */
+.nav a { border-radius: 999px; padding: 8px 14px 8px 8px; margin-bottom: 4px; transition: background .15s, transform .15s; }
+.nav a:hover { transform: translateX(2px); }
+.nav .num { width: 28px; height: 28px; border-radius: 50%; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.1); }
+.nav a.on { background: #fff; color: #0B1B3A; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+.nav a.on .num { background: #2F6FED; color: #fff; }
+.nav-sec { margin: 16px 14px 6px; }
+@media (max-width: 560px) { .model-band .lead-row { flex-direction: column; align-items: flex-start; gap: 12px; } .model-band .qm { width: 56px; height: 56px; font-size: 34px; } .model-band { padding: 22px; } }
