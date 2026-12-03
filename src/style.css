@@ -343,3 +343,7 @@ tr.hl td { background: var(--orange-bg); }
 .nav a.on .num { background: #2F6FED; color: #fff; }
 .nav-sec { margin: 16px 14px 6px; }
 @media (max-width: 560px) { .model-band .lead-row { flex-direction: column; align-items: flex-start; gap: 12px; } .model-band .qm { width: 56px; height: 56px; font-size: 34px; } .model-band { padding: 22px; } }
+
+.hero-logo { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 6px; }
+.hero-logo svg { width: 64px; height: 64px; border-radius: 18px; box-shadow: 0 10px 28px rgba(0,0,0,.28); }
+.hero-logo span { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: .02em; color: var(--muted); }

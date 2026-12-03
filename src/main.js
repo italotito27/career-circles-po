@@ -141,9 +141,8 @@ function pageOverview() {
   return `
   <section class="home">
     <div class="home-hero">
-      <div class="tag">Career Circles · Pesquisa Operacional Aplicada</div>
+      <div class="hero-logo">${logoSvg(64)}<span>Career Circles</span></div>
       <h1>Quem vai para qual caminho de carreira?</h1>
-      <p>16 pessoas, 5 caminhos e só ${res.par.cap.reduce((a, z) => a + z, 0)} vagas. Um modelo de otimização decide a melhor distribuição para o grupo todo.</p>
     </div>
     <div class="choices">
       <a class="choice c-colab" href="#/meu-proximo-passo">
