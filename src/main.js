@@ -63,27 +63,40 @@ const ROUTES = [
   { path: '/portfolio', label: 'Portfólio', n: 8, render: pagePortfolio },
 ];
 
+const ICON_MENU = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+const ICON_X = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const PRIMARY = [['/', 'Início'], ['/como-funciona', 'Como funciona'], ['/meu-proximo-passo', 'Colaborador'], ['/painel', 'Coordenação']];
 function shell() {
+  const tech = ROUTES.filter((r) => typeof r.n === 'number');
   document.getElementById('app').innerHTML = `
-  <div class="layout">
-    <aside class="side" id="side">
-      <a class="brand" href="#/">${logoSvg(38)}<div><b>Career Circles</b><small>Otimizador · UFABC</small></div></a>
-      <nav class="nav" id="nav">${ROUTES.map((r) => r.sec ? `<div class="nav-sec">${r.sec}</div>` : `<a href="#${r.path}" data-p="${r.path}"><span class="num">${r.n}</span>${r.label}</a>`).join('')}</nav>
-      <div class="side-foot">Dados simulados para fins didáticos. Modelo idêntico ao do Excel Solver.</div>
-    </aside>
-    <main class="main">
-      <div class="topbar">
-        <div style="display:flex;gap:10px;align-items:center"><button class="btn ghost menu-btn" id="menu">☰</button><span class="crumb" id="crumb"></span></div>
-        <div class="top-r"><button class="theme-btn" id="theme" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro"></button>
-        <label class="scen">Cenário ativo
-          <select id="scen">${SCENARIOS.map((s) => `<option value="${s.id}">${s.id} · ${s.name}</option>`).join('')}<option value="CUSTOM">Personalizado (Parâmetros)</option></select>
-        </label></div>
+  <header class="appbar">
+    <div class="appbar-in">
+      <button class="icon-btn" id="menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="side">${ICON_MENU}</button>
+      <a class="brand" href="#/">${logoSvg(36)}<span><b>Career Circles</b><small>Otimizador · UFABC</small></span></a>
+      <nav class="primary" aria-label="Principal">${PRIMARY.map(([p, l]) => `<a href="#${p}" data-p="${p}">${l}</a>`).join('')}</nav>
+      <div class="top-r">
+        <label class="scen"><span>Cenário</span>
+          <select id="scen">${SCENARIOS.map((s) => `<option value="${s.id}">${s.id} · ${s.name}</option>`).join('')}<option value="CUSTOM">Personalizado</option></select>
+        </label>
+        <button class="icon-btn" id="theme" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro"></button>
       </div>
-      <div id="page"></div>
-      <div class="foot">Career Circles Optimizer • Pesquisa Operacional Aplicada (UFABC), Grupo 1 • Programação Linear Inteira Binária resolvida de forma exata • Dados simulados; não representam alocações reais.</div>
-    </main>
-  </div>`;
+    </div>
+  </header>
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="drawer" id="side" aria-label="Menu">
+    <div class="drawer-h"><b>Menu</b><button class="icon-btn" id="close" aria-label="Fechar menu">${ICON_X}</button></div>
+    <label class="drawer-scen">Cenário ativo<select id="scen2">${SCENARIOS.map((s) => `<option value="${s.id}">${s.id} · ${s.name}</option>`).join('')}<option value="CUSTOM">Personalizado</option></select></label>
+    <nav class="nav drawer-primary">${PRIMARY.map(([p, l]) => `<a href="#${p}" data-p="${p}">${l}</a>`).join('')}</nav>
+    <div class="nav-sec">Como o modelo decide</div>
+    <nav class="nav">${tech.map((r) => `<a href="#${r.path}" data-p="${r.path}"><span class="num">${r.n}</span>${r.label}</a>`).join('')}</nav>
+    <div class="side-foot">Dados simulados para fins didáticos. Modelo idêntico ao do Excel Solver.</div>
+  </aside>
+  <main class="main">
+    <div id="page"></div>
+    <div class="foot">Career Circles Optimizer • Pesquisa Operacional Aplicada (UFABC), Grupo 1 • Programação Linear Inteira Binária resolvida de forma exata • Dados simulados; não representam alocações reais.</div>
+  </main>`;
   document.getElementById('scen').addEventListener('change', (e) => { scenarioId = e.target.value; if (scenarioId === 'CUSTOM' && !custom) custom = { ...BASE }; render(); });
+  document.getElementById('scen2').addEventListener('change', (e) => { document.getElementById('scen').value = e.target.value; document.getElementById('scen').dispatchEvent(new Event('change')); });
   document.getElementById('page').addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]'); if (!el) return;
     const act = el.dataset.act, v = el.dataset.v;
@@ -102,16 +115,21 @@ function shell() {
   const paintTheme = () => { tb.innerHTML = theme === 'dark' ? ICON_SUN : ICON_MOON; };
   paintTheme();
   tb.addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = theme; try { store?.setItem('cc-theme', theme); } catch {} paintTheme(); });
-  document.getElementById('menu').addEventListener('click', () => document.getElementById('side').classList.toggle('open'));
+  const side = document.getElementById('side'), bd = document.getElementById('backdrop'), mb = document.getElementById('menu');
+  const setMenu = (open) => { side.classList.toggle('open', open); bd.classList.toggle('open', open); mb.setAttribute('aria-expanded', open); };
+  mb.addEventListener('click', () => setMenu(!side.classList.contains('open')));
+  document.getElementById('close').addEventListener('click', () => setMenu(false));
+  bd.addEventListener('click', () => setMenu(false));
+  window.__closeMenu = () => setMenu(false);
 }
 let lastPath = null;
 function render() {
   const path = location.hash.replace(/^#/, '') || '/';
   const route = ROUTES.find((r) => r.path === path) || ROUTES[0];
-  document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.p === route.path));
-  document.getElementById('crumb').textContent = route.label;
+  document.querySelectorAll('a[data-p]').forEach((a) => a.classList.toggle('on', a.dataset.p === route.path));
   document.getElementById('scen').value = scenarioId;
-  document.getElementById('side').classList.remove('open');
+  document.getElementById('scen2').value = scenarioId;
+  window.__closeMenu?.();
   document.getElementById('page').innerHTML = route.render();
   route.after?.();
   if (route.path === '/parametros') bindParams();
@@ -141,7 +159,6 @@ function pageOverview() {
   return `
   <section class="home">
     <div class="home-hero">
-      <div class="hero-logo">${logoSvg(64)}<span>Career Circles</span></div>
       <h1>Quem vai para qual caminho de carreira?</h1>
     </div>
     <div class="choices">
