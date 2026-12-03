@@ -7,6 +7,7 @@ import 'katex/dist/katex.min.css';
 import katex from 'katex';
 import './style.css';
 import { PATHS, PEOPLE, OBJECTIVES, BASE, SCENARIOS, LINKS } from './data.js';
+import { personaSvg } from './avatars.js';
 import { solve, withParams, alternativeOptimum, bestIndividual, slacks, capacitySensitivity, round1 } from './model.js';
 
 // ---------------- estado ----------------
@@ -35,11 +36,12 @@ function current() {
 }
 
 // ---------------- estado de interface ----------------
-const ui = { me: 10, status: {}, simJ: 2, simD: 1, approved: false };
+const ui = { tour: 0, me: 10, status: {}, simJ: 2, simD: 1, approved: false };
 
 // ---------------- navegação ----------------
 const ROUTES = [
   { path: '/', label: 'Início', n: '•', render: pageOverview },
+  { path: '/como-funciona', label: 'Como funciona', n: '?', render: pageTour },
   { sec: 'Para o colaborador' },
   { path: '/meu-proximo-passo', label: 'Meu próximo passo', n: 'A', render: pageMe },
   { sec: 'Para a coordenação' },
@@ -79,6 +81,7 @@ function shell() {
     const el = e.target.closest('[data-act]'); if (!el) return;
     const act = el.dataset.act, v = el.dataset.v;
     if (act === 'status') ui.status[ui.me] = v || null;
+    if (act === 'tour') ui.tour = +v;
     if (act === 'simj') ui.simJ = +v;
     if (act === 'simd') ui.simD = +v;
     if (act === 'approve') ui.approved = v === '1';
@@ -123,50 +126,77 @@ function scenarioLabel() {
 // ---------------- páginas ----------------
 function pageOverview() {
   const { res } = current();
-  const cap = res.par.cap.reduce((a, b) => a + b, 0);
+  const pick3 = [10, 1, 4];
   return `
-  <section class="hero">
-    <div class="tag">Pesquisa Operacional Aplicada • Programação Linear Inteira Binária</div>
-    <h1>Quem vai para qual caminho de carreira?</h1>
-    <p>16 participantes do Career Circles precisam de um próximo passo. Há 5 caminhos e só 15 vagas. Este modelo decide, de uma vez, a melhor distribuição para o grupo, respeitando interesses, pré-requisitos, disponibilidade e vagas.</p>
-    <div class="people">${PEOPLE.map((p) => `<span class="${p.D ? '' : 'off'}" title="${p.id}"></span>`).join('')}</div>
-  </section>
+  <section class="home">
+    <div class="home-hero">
+      <div class="tag">Career Circles · Pesquisa Operacional Aplicada</div>
+      <h1>Quem vai para qual caminho de carreira?</h1>
+      <p>16 pessoas, 5 caminhos e só ${res.par.cap.reduce((a, z) => a + z, 0)} vagas. Um modelo de otimização decide a melhor distribuição para o grupo todo.</p>
+    </div>
+    <div class="choices">
+      <a class="choice" href="#/meu-proximo-passo">
+        <div class="ill stack">${pick3.map((k) => `<span>${personaSvg(k, 56)}</span>`).join('')}</div>
+        <b>Sou colaborador</b><span>Veja seu próximo passo e por que ele combina com você.</span><em>Entrar →</em></a>
+      <a class="choice" href="#/painel">
+        <div class="ill bars">${PATHS.map((p, j) => `<i style="height:${18 + res.used[j] * 9}px;background:${p.color}"></i>`).join('')}</div>
+        <b>Sou coordenador</b><span>Revise as indicações, os alertas e simule vagas.</span><em>Entrar →</em></a>
+      <a class="choice" href="#/como-funciona">
+        <div class="ill dots">${[1, 2, 3, 4, 5].map((n) => `<i>${n}</i>`).join('')}</div>
+        <b>Como funciona o modelo</b><span>Um passo a passo do cenário até o resultado no Solver.</span><em>Começar →</em></a>
+    </div>
+    <div class="crowd">
+      <div class="crowd-h"><b>Participantes do Ciclo 1</b><span>Toque em alguém para ver a tela dessa pessoa</span></div>
+      <div class="crowd-g">${PEOPLE.map((p, i) => `<button class="pp ${p.D ? '' : 'off'}" data-act="me" data-v="${i}" title="${p.id}${p.D ? '' : ' · indisponível'}"><span class="ring-av">${personaSvg(i, 52)}</span><small>${p.id}</small></button>`).join('')}</div>
+    </div>
+    <div class="strip"><span><b>${PEOPLE.length}</b> participantes</span><span><b>${PATHS.length}</b> caminhos</span><span><b>${res.par.cap.reduce((a, z) => a + z, 0)}</b> vagas</span><span><b>${res.allocated}/${PEOPLE.length}</b> com indicação no ${scenarioId === 'CUSTOM' ? 'cenário personalizado' : scenarioId}</span></div>
+  </section>`;
+}
 
-  <div class="entry">
-    <a href="#/meu-proximo-passo"><div class="av" style="background:#DCEFEC;color:#0F5F58">CO</div><b>Sou colaborador</b><span>Qual é o meu próximo passo, por que esse e o que faço agora.</span><span class="go">Meu próximo passo →</span></a>
-    <a href="#/painel"><div class="av" style="background:#F7E6DC;color:#8A3A12">PC</div><b>Sou da coordenação</b><span>As vagas fecham? Quem ficou de fora? Onde vale abrir uma vaga?</span><span class="go" style="color:#8A3A12">Painel do ciclo →</span></a>
-    <a href="#/modelo"><div class="av" style="background:#E3E7F2;color:#2A3C6B">AV</div><b>Quero ver o método</b><span>Função objetivo, variáveis, restrições, limites, Excel e Solver.</span><span class="go" style="color:#2A3C6B">Como o modelo decide →</span></a>
+// ---------------- tour: como funciona o modelo ----------------
+function tourSteps() {
+  const { res } = current();
+  const best = bestIndividual(res.M);
+  const first = res.alloc.filter((a, i) => a >= 0 && a === best[i]).length;
+  const nE = res.M.flat().filter((c) => c.E).length;
+  const ex = res.M[1][1];
+  return [
+    { t: 'O cenário', s: 'O Career Circles é um programa de carreira de uma multinacional de tecnologia. No fim de cada ciclo, cada participante precisa de um próximo passo.',
+      v: `<div class="doors mini">${PATHS.map((p, j) => `<div class="door" style="background:${p.color}"><b>${p.name}</b><div class="cap">${res.par.cap[j]}</div><small>vagas</small></div>`).join('')}</div>`, l: ['#/participantes', 'Ver os participantes'] },
+    { t: 'O que sabemos de cada pessoa', s: 'Para cada caminho: o interesse (0 a 5), se cumpre o pré-requisito, se está disponível e qual é o objetivo de carreira.',
+      v: `<div class="tour-person">${personaSvg(10, 72)}<div><b>CC011</b><div class="small muted">Objetivo: Networking</div><div class="small">Interesse em Líder CC: <b>4</b> · pré-requisito: <b>sim</b></div></div></div>`, l: ['#/participantes', 'Tabela completa'] },
+    { t: 'A nota de encaixe', s: 'Cada par pessoa × caminho ganha uma nota de 0 a 100: metade vem do interesse, 35% do alinhamento com o objetivo e 15% do pré-requisito.',
+      v: `<div class="formula">${tex('S_{ij} = 0{,}50\\,(20 I_{ij}) + 0{,}35\\,A_{ij} + 0{,}15\\,(100 R_{ij})')}</div><p class="small">Exemplo: CC002 como Mentor = <b>${fmt(ex.S)}</b>. O custo é ${T('C = 100 - S')} = ${fmt(ex.C)}.</p>`, l: ['#/compatibilidade', 'Ver todas as notas'] },
+    { t: 'Quem pode ir para onde', s: 'Um par só vale se a pessoa tem algum interesse, cumpre o pré-requisito, está disponível e o caminho está aberto no ciclo.',
+      v: `<div class="big-num"><b>${nE}</b><span>de 80 pares são permitidos</span></div>`, l: ['#/modelo', 'Elegibilidade no modelo'] },
+    { t: 'A decisão é sim ou não', s: 'Para cada par, o modelo decide 1 (indica) ou 0 (não indica). Pessoa não se divide: por isso é Programação Linear Inteira Binária.',
+      v: `<div class="formula">${tex('x_{ij} \\in \\{0,1\\} \\quad (80\\ \\text{variáveis})')}</div>`, l: ['#/modelo', 'Variável de decisão'] },
+    { t: 'O objetivo', s: 'Primeiro, atender o máximo de pessoas (cada pessoa sem vaga custa uma multa de 1.700). Depois, o menor desencaixe total.',
+      v: `<div class="formula">${tex('\\min Z = \\sum C_{ij}x_{ij} + P\\sum_i \\big(1-\\sum_j x_{ij}\\big)')}</div>`, l: ['#/modelo', 'Função objetivo'] },
+    { t: 'As regras', s: 'No máximo um caminho por pessoa, nenhum caminho passa das vagas, só pares permitidos, e cada decisão é 0 ou 1.',
+      v: `<div class="rules"><span>R1 ${T('\\sum_j x_{ij}\\le 1')}</span><span>R2 ${T('\\sum_i x_{ij}\\le V_j')}</span><span>R3 ${T('x_{ij}\\le E_{ij}')}</span><span>R4 ${T('x_{ij}\\in\\{0,1\\}')}</span></div>`, l: ['#/modelo', 'Restrições e limites laterais'] },
+    { t: 'Rodando no Excel Solver', s: 'A planilha monta as notas e as matrizes. O Solver minimiza Z (célula B70) mudando as 80 células de decisão, com as 4 restrições.',
+      v: `<div class="solver-mini"><div><small>Objetivo</small><b>$B$70 · Mín.</b></div><div><small>Variáveis</small><b>$B$46:$F$61</b></div><div><small>Método</small><b>LP Simplex + bin</b></div></div>`, l: ['#/excel-solver', 'Configuração completa'] },
+    { t: 'O resultado', s: `${res.allocated} de ${PEOPLE.length} pessoas recebem um caminho, ${first} com a 1ª opção. Todas as vagas são usadas.`,
+      v: `<div class="big-num"><b>${res.allocated}/${PEOPLE.length}</b><span>com indicação · Z = ${fmt(res.Z)}</span></div>`, l: ['#/otimizacao', 'Análise crítica'] },
+    { t: 'E se mudar alguma coisa?', s: 'Testamos 6 cenários e a sensibilidade de cada vaga. A vaga extra que mais vale é a de Líder CC; cortar qualquer vaga deixa alguém de fora.',
+      v: `<div class="scen-mini">${SCENARIOS.map((sc) => { const r = solve(withParams(sc.params)); return `<div><small>${sc.id}</small><i style="height:${r.allocated * 6}px"></i><b>${r.allocated}</b></div>`; }).join('')}</div>`, l: ['#/cenarios', 'Cenários e sensibilidade'] },
+  ];
+}
+function pageTour() {
+  const steps = tourSteps(); const k = Math.min(ui.tour, steps.length - 1); const st = steps[k];
+  const last = k === steps.length - 1;
+  return `
+  <h1 style="margin-bottom:6px">Como funciona o modelo</h1>
+  <p class="lead">Dez passos, do problema ao resultado. Clique nas bolhas ou use Próximo.</p>
+  <ol class="bubbles">${steps.map((s, i) => `<li><button data-act="tour" data-v="${i}" class="${i === k ? 'on' : i < k ? 'past' : ''}" aria-current="${i === k ? 'step' : 'false'}" title="${s.t}"><span>${i + 1}</span></button><small>${s.t}</small></li>`).join('')}</ol>
+  <div class="tour-card">
+    <div class="tc-text"><div class="tag">Passo ${k + 1} de ${steps.length}</div><h2>${st.t}</h2><p>${st.s}</p><a href="${st.l[0]}">${st.l[1]} →</a></div>
+    <div class="tc-vis">${st.v}</div>
   </div>
-
-  <div class="grid g4">
-    ${kpi(`${res.allocated}/${PEOPLE.length}`, 'participantes com indicação', `cobertura de ${pct(res.coverage)}`, 'ok')}
-    ${kpi(int(res.unassigned), 'sem indicação', res.unassigned ? PEOPLE.filter((_, i) => res.alloc[i] < 0).map((p) => p.id).join(', ') : '—')}
-    ${kpi(fmt(res.cost), 'custo de incompatibilidade', `média de ${fmt(res.allocated ? res.cost / res.allocated : 0)} por pessoa`)}
-    ${kpi(fmt(res.Z), 'função objetivo Z (mínimo)', `= ${fmt(res.cost)} + ${int(res.par.penalty)} × ${res.unassigned}`)}
-  </div>
-
-  <h2>O contexto</h2>
-  <div class="grid g3">
-    <div class="card"><h3>O que é o Career Circles</h3><p class="small">Programa interno de desenvolvimento de carreira de uma empresa multinacional de tecnologia. Rodas de 3 a 7 colegas, de vários países, conversam sobre objetivos profissionais. São 4 ciclos por ano.</p></div>
-    <div class="card"><h3>O momento da decisão</h3><p class="small">No fim de cada ciclo, cada participante precisa de um <b>próximo passo concreto</b>. Estudamos um ciclo (o Ciclo 1), com 16 participantes em 4 grupos.</p></div>
-    <div class="card"><h3>O problema hoje</h3><p class="small">A indicação é feita caso a caso. Resultado: indicações que não combinam, caminhos disputados que lotam e pessoas que terminam o ciclo sem encaminhamento.</p></div>
-  </div>
-
-  <h2>Os 5 caminhos e as vagas (${scenarioLabel()})</h2>
-  <div class="doors">${PATHS.map((p, j) => `<div class="door" style="background:${p.color}"><b>${p.name}</b><div class="cap">${res.par.cap[j]}</div><small>vagas • ${res.used[j]} ocupadas</small><small style="margin-top:8px">${p.desc}</small></div>`).join('')}</div>
-  <p class="small muted" style="margin-top:8px">${cap} vagas para ${PEOPLE.length} pessoas: mesmo que todos fossem elegíveis, no máximo ${Math.min(cap, PEOPLE.length)} seriam atendidos.</p>
-
-  <h2>Objetivo do modelo</h2>
-  <div class="grid g2">
-    <div class="note teal"><b class="t">1º — Cobertura</b>Ninguém fica de fora se houver uma vaga possível para ele.</div>
-    <div class="note gold"><b class="t">2º — Encaixe</b>Entre as soluções de cobertura máxima, a de menor incompatibilidade total.</div>
-  </div>
-
-  <h2>Como navegar</h2>
-  <div class="grid g3">
-    <a class="card" href="#/modelo"><h3>Modelo matemático →</h3><p class="small muted">Variáveis, função objetivo, restrições e limites laterais, com o significado de cada um.</p></a>
-    <a class="card" href="#/excel-solver"><h3>Excel e Solver →</h3><p class="small muted">Onde está a planilha e como o Solver é configurado e executado.</p></a>
-    <a class="card" href="#/otimizacao"><h3>Resultado e análise crítica →</h3><p class="small muted">A decisão final, o que cada restrição mostra e como aplicar na prática.</p></a>
+  <div class="tour-nav">
+    <button class="btn big light" data-act="tour" data-v="${Math.max(0, k - 1)}" ${k === 0 ? 'disabled' : ''}>← Anterior</button>
+    ${last ? `<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn big" href="#/meu-proximo-passo">Ver como colaborador</a><a class="btn big light" href="#/painel">Ver como coordenador</a></div>` : `<button class="btn big" data-act="tour" data-v="${k + 1}">Próximo →</button>`}
   </div>`;
 }
 
@@ -176,7 +206,7 @@ function pagePeople() {
   <p class="lead">16 perfis simulados (Ciclo 1), inspirados em uma base de Mentoring maquiada. Interesse de 0 a 5 e pré-requisito 0/1 para cada caminho.</p>
   <div class="tablewrap"><table>
     <thead><tr><th>ID</th><th>Grupo</th><th>Região</th><th>Objetivo prioritário</th><th class="c">Disp.</th>${PATHS.map((p) => `<th class="c">${p.short}<br><span style="font-weight:500">I / R</span></th>`).join('')}</tr></thead>
-    <tbody>${PEOPLE.map((p) => `<tr class="${p.D ? '' : 'hl'}"><td><b>${p.id}</b></td><td>${p.group}</td><td class="small">${p.region}</td><td class="small">${OBJECTIVES[p.obj].pt}<br><span class="muted">${OBJECTIVES[p.obj].en}</span></td><td class="c">${p.D ? '<span class="pill teal">Sim</span>' : '<span class="pill orange">Não</span>'}</td>${p.I.map((v, j) => `<td class="c">${v} / ${p.R[j]}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tbody>${PEOPLE.map((p) => `<tr class="${p.D ? '' : 'hl'}"><td><span class="chip-id"><span class="mini-av">${personaSvg(PEOPLE.indexOf(p), 28)}</span><b>${p.id}</b></span></td><td>${p.group}</td><td class="small">${p.region}</td><td class="small">${OBJECTIVES[p.obj].pt}<br><span class="muted">${OBJECTIVES[p.obj].en}</span></td><td class="c">${p.D ? '<span class="pill teal">Sim</span>' : '<span class="pill orange">Não</span>'}</td>${p.I.map((v, j) => `<td class="c">${v} / ${p.R[j]}</td>`).join('')}</tr>`).join('')}</tbody>
   </table></div>
   <p class="small muted" style="margin-top:10px">O CC012 está indisponível no ciclo (D = 0): todas as combinações dele ficam bloqueadas pela elegibilidade.</p>`;
 }
@@ -422,8 +452,8 @@ function pagePortfolio() {
 // ---------------- colaborador: meu próximo passo ----------------
 const GROUP_COLORS = ['#0F5F58', '#2A3C6B', '#8A3A12', '#5B4A8A'];
 function avatarHtml(p, size = 72) {
-  const g = (+p.group.slice(-2) - 1) % GROUP_COLORS.length;
-  return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size / 3)}px;background:${GROUP_COLORS[g]}" aria-hidden="true">${+p.id.slice(2)}</div>`;
+  const i = PEOPLE.indexOf(p);
+  return `<div class="avatar" style="width:${size}px;height:${size}px">${personaSvg(i, size, 'Avatar de ' + p.id)}</div>`;
 }
 function reasonNot(i, j, res) {
   const p = PEOPLE[i], c = res.M[i][j], par = res.par;
@@ -506,7 +536,7 @@ function pagePanel() {
     const ids = PEOPLE.map((_, i) => i).filter((i) => res.alloc[i] === j);
     return `<div class="col"><div class="hd" style="background:${p.color}"><b>${p.name}</b><small>${res.used[j]} de ${par.cap[j]} vagas</small></div><div class="bd">${ids.map((i) => {
       const f = best[i] === j;
-      return `<div class="chip"><div class="row"><a href="#/meu-proximo-passo" data-act="me" data-v="${i}"><b>${PEOPLE[i].id}</b></a><b>${fmt(M[i][j].S)}</b></div><small style="color:${f ? 'var(--teal)' : '#8A4B0B'}">${f ? '1ª opção' : '2ª opção ou mais'}</small></div>`;
+      return `<div class="chip"><div class="row"><a href="#/meu-proximo-passo" data-act="me" data-v="${i}" class="chip-id"><span class="mini-av">${personaSvg(i, 26)}</span><b>${PEOPLE[i].id}</b></a><b>${fmt(M[i][j].S)}</b></div><small style="color:${f ? 'var(--teal)' : '#8A4B0B'}">${f ? '1ª opção' : '2ª opção ou mais'}</small></div>`;
     }).join('') || '<small class="muted">Nenhuma indicação</small>'}</div></div>`;
   }).join('');
   const alerts = [];
