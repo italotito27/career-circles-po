@@ -37,6 +37,11 @@ function current() {
 }
 
 // ---------------- estado de interface ----------------
+let theme = 'dark';
+try { theme = store?.getItem('cc-theme') || 'dark'; } catch {}
+document.documentElement.dataset.theme = theme;
+const ICON_SUN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
+const ICON_MOON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
 const ui = { tour: 0, me: 10, status: {}, simJ: 2, simD: 1, approved: false };
 
 // ---------------- navegação ----------------
@@ -62,16 +67,17 @@ function shell() {
   document.getElementById('app').innerHTML = `
   <div class="layout">
     <aside class="side" id="side">
-      <a class="brand" href="#/">${logoSvg(38)}<div><b>Career Circles</b><small>Otimizador de carreira · UFABC</small></div></a>
+      <a class="brand" href="#/">${logoSvg(38)}<div><b>Career Circles</b><small>Otimizador · UFABC</small></div></a>
       <nav class="nav" id="nav">${ROUTES.map((r) => r.sec ? `<div class="nav-sec">${r.sec}</div>` : `<a href="#${r.path}" data-p="${r.path}"><span class="num">${r.n}</span>${r.label}</a>`).join('')}</nav>
       <div class="side-foot">Dados simulados para fins didáticos. Modelo idêntico ao do Excel Solver.</div>
     </aside>
     <main class="main">
       <div class="topbar">
         <div style="display:flex;gap:10px;align-items:center"><button class="btn ghost menu-btn" id="menu">☰</button><span class="crumb" id="crumb"></span></div>
+        <div class="top-r"><button class="theme-btn" id="theme" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro"></button>
         <label class="scen">Cenário ativo
           <select id="scen">${SCENARIOS.map((s) => `<option value="${s.id}">${s.id} · ${s.name}</option>`).join('')}<option value="CUSTOM">Personalizado (Parâmetros)</option></select>
-        </label>
+        </label></div>
       </div>
       <div id="page"></div>
       <div class="foot">Career Circles Optimizer • Pesquisa Operacional Aplicada (UFABC), Grupo 1 • Programação Linear Inteira Binária resolvida de forma exata • Dados simulados; não representam alocações reais.</div>
@@ -92,6 +98,10 @@ function shell() {
   document.getElementById('page').addEventListener('change', (e) => {
     if (e.target.id === 'me-sel') { ui.me = +e.target.value; render(); }
   });
+  const tb = document.getElementById('theme');
+  const paintTheme = () => { tb.innerHTML = theme === 'dark' ? ICON_SUN : ICON_MOON; };
+  paintTheme();
+  tb.addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = theme; try { store?.setItem('cc-theme', theme); } catch {} paintTheme(); });
   document.getElementById('menu').addEventListener('click', () => document.getElementById('side').classList.toggle('open'));
 }
 let lastPath = null;
@@ -137,7 +147,7 @@ function pageOverview() {
     </div>
     <div class="choices">
       <a class="choice c-colab" href="#/meu-proximo-passo">
-        <div class="ill-colab"><span class="big-av">${personaSvg(10, 104)}</span><div class="float-card"><small>Seu próximo passo</small><b>Training Path</b><span class="meter"><i style="width:76%"></i></span><em>76 de encaixe</em></div></div>
+        <div class="ill-colab"><div class="stairs"><i></i><i></i><i></i><span class="climber">${personaSvg(2, 62)}</span><div class="step-tag"><div class="sr" style="background:conic-gradient(#F97316 0 98%, #F1E4D8 0)"><span>98</span></div><div><small>Próximo passo</small><b>Training Path</b></div></div></div></div>
         <div class="txt"><b>Sou colaborador</b><span>Descubra seu próximo passo e por que ele combina com você.</span><em class="go">Entrar →</em></div></a>
       <a class="choice c-coord" href="#/painel">
         <div class="ill-coord"><div class="cols">${PATHS.map((p, j) => `<div class="mcol"><i style="background:${['#2A9D8F', '#3B82F6', '#E9B10A', '#F97316', '#EF4444'][j]}"></i>${PEOPLE.map((_, i) => i).filter((i) => res.alloc[i] === j).map((i) => `<span>${personaSvg(i, 26)}</span>`).join('')}</div>`).join('')}</div></div>
@@ -321,7 +331,7 @@ function pageCompat() {
   ${res.M.map((row, i) => `<tr><td><b>${PEOPLE[i].id}</b></td>${row.map((c, j) => {
     if (!c.E) return '<td><div class="cell blocked">×</div></td>';
     const t = Math.min(1, c.C / 45); const bg = `rgba(42,157,143,${(0.85 - t * 0.75).toFixed(2)})`;
-    return `<td><div class="cell ${res.alloc[i] === j ? 'sel' : ''}" style="background:${bg};color:${t < .45 ? '#fff' : '#1b2430'}" title="S = ${fmt(c.S)}">${fmt(c.C)}</div></td>`;
+    return `<td><div class="cell ${res.alloc[i] === j ? 'sel' : ''}" style="background:${bg};color:${t < .45 ? '#fff' : 'var(--ink)'}" title="S = ${fmt(c.S)}">${fmt(c.C)}</div></td>`;
   }).join('')}<td class="c">${row.filter((c) => c.E).length}</td></tr>`).join('')}
   </tbody></table></div>
   <p class="small muted" style="margin-top:8px">Passe o mouse sobre uma célula para ver o score S. ${res.M.flat().filter((c) => c.E).length} pares elegíveis.</p>`;
@@ -489,7 +499,7 @@ function pageMe() {
     const why = !p.D ? 'Você marcou indisponibilidade para este ciclo, então o modelo não fez indicação. Nada se perdeu: seu perfil entra de novo no próximo ciclo.' : 'Todos os caminhos em que você é elegível ficaram com as vagas preenchidas por encaixes melhores neste ciclo.';
     return `${head('Neste ciclo, você não recebeu indicação.')}
     <div class="split"><div class="a"><div class="panel"><h2>Por quê?</h2><p>${why}</p><div class="actions"><button class="btn big" data-act="status" data-v="talk">Quero conversar com a coordenação</button></div>
-    ${st === 'talk' ? `<div class="done" style="background:var(--blue-bg);color:#1E2C52;margin-top:12px"><span><b>Pedido enviado.</b> A coordenação vai entrar em contato.</span><button data-act="status" data-v="">Desfazer</button></div>` : ''}</div>${cycle}</div>
+    ${st === 'talk' ? `<div class="done" style="background:var(--blue-bg);margin-top:12px"><span><b>Pedido enviado.</b> A coordenação vai entrar em contato.</span><button data-act="status" data-v="">Desfazer</button></div>` : ''}</div>${cycle}</div>
     <div class="b">${options}</div></div>`;
   }
 
@@ -508,12 +518,12 @@ function pageMe() {
     why = `<div class="panel warm"><h3>E a sua 1ª opção, ${PATHS[b].name}?</h3>
       <p class="small">${PATHS[b].name} teria o melhor encaixe para você (${fmt(M[i][b].S)}). Mas havia <b>${par.cap[b]} ${par.cap[b] === 1 ? 'vaga' : 'vagas'}</b> e <b>${contenders} pessoas</b> com ela como melhor opção.</p>
       <p class="small">O modelo distribui as vagas para o grupo todo ter o melhor encaixe possível. A diferença para você foi de ${fmt(M[i][b].S - c.S)} pontos de encaixe.</p>
-      ${next ? `<div style="background:#fff;border-radius:12px;padding:12px 14px" class="small"><b style="color:var(--gold)">Você é a próxima indicação.</b> Se uma vaga extra de ${PATHS[b].name} abrir neste ciclo, o modelo indica você.</div>` : ''}</div>`;
+      ${next ? `<div style="background:var(--card);border-radius:12px;padding:12px 14px" class="small"><b style="color:var(--gold)">Você é a próxima indicação.</b> Se uma vaga extra de ${PATHS[b].name} abrir neste ciclo, o modelo indica você.</div>` : ''}</div>`;
   }
   const status = st === 'accepted'
-    ? `<div class="done" style="background:var(--teal-bg);color:#0B3F3B"><span><b>Indicação aceita.</b> A coordenação recebe a confirmação e libera seu início.</span><button data-act="status" data-v="">Desfazer</button></div>`
+    ? `<div class="done" style="background:var(--teal-bg)"><span><b>Indicação aceita.</b> A coordenação recebe a confirmação e libera seu início.</span><button data-act="status" data-v="">Desfazer</button></div>`
     : st === 'talk'
-      ? `<div class="done" style="background:var(--blue-bg);color:#1E2C52"><span><b>Pedido enviado.</b> A coordenação vai marcar uma conversa. Se você recusar, o modelo roda de novo sem esse par.</span><button data-act="status" data-v="">Desfazer</button></div>`
+      ? `<div class="done" style="background:var(--blue-bg)"><span><b>Pedido enviado.</b> A coordenação vai marcar uma conversa. Se você recusar, o modelo roda de novo sem esse par.</span><button data-act="status" data-v="">Desfazer</button></div>`
       : `<div class="actions"><button class="btn big" data-act="status" data-v="accepted">Aceitar indicação</button><button class="btn big light" data-act="status" data-v="talk">Quero conversar com a coordenação</button></div><div class="small muted">A indicação é uma sugestão: você pode recusar.</div>`;
   return `${head(isBest ? 'Boa notícia: você ficou com a sua 1ª opção.' : 'Seu próximo passo está pronto.')}
   <div class="split"><div class="a">
@@ -538,7 +548,7 @@ function pagePanel() {
     const ids = PEOPLE.map((_, i) => i).filter((i) => res.alloc[i] === j);
     return `<div class="col"><div class="hd" style="background:${p.color}"><b>${p.name}</b><small>${res.used[j]} de ${par.cap[j]} vagas</small></div><div class="bd">${ids.map((i) => {
       const f = best[i] === j;
-      return `<div class="chip"><div class="row"><a href="#/meu-proximo-passo" data-act="me" data-v="${i}" class="chip-id"><span class="mini-av">${personaSvg(i, 26)}</span><b>${PEOPLE[i].id}</b></a><b>${fmt(M[i][j].S)}</b></div><small style="color:${f ? 'var(--teal)' : '#8A4B0B'}">${f ? '1ª opção' : '2ª opção ou mais'}</small></div>`;
+      return `<div class="chip"><div class="row"><a href="#/meu-proximo-passo" data-act="me" data-v="${i}" class="chip-id"><span class="mini-av">${personaSvg(i, 26)}</span><b>${PEOPLE[i].id}</b></a><b>${fmt(M[i][j].S)}</b></div><small style="color:${f ? 'var(--teal)' : 'var(--orange)'}">${f ? '1ª opção' : '2ª opção ou mais'}</small></div>`;
     }).join('') || '<small class="muted">Nenhuma indicação</small>'}</div></div>`;
   }).join('');
   const alerts = [];
@@ -567,7 +577,7 @@ function pagePanel() {
   return `
   <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px">
     <div><div class="muted small">${scenarioLabel()} · ${PEOPLE.length} participantes · ${PATHS.length} caminhos · ${par.cap.reduce((a, z) => a + z, 0)} vagas</div><h1 style="margin:4px 0 0">Indicações prontas para revisão</h1></div>
-    ${ui.approved ? `<button class="btn big" style="background:var(--teal-bg);color:#0B3F3B" data-act="approve" data-v="0">Indicações enviadas · desfazer</button>` : `<button class="btn big" data-act="approve" data-v="1">Aprovar e enviar ${res.allocated} indicações</button>`}
+    ${ui.approved ? `<button class="btn big" style="background:var(--teal-bg);color:var(--ink)" data-act="approve" data-v="0">Indicações enviadas · desfazer</button>` : `<button class="btn big" data-act="approve" data-v="1">Aprovar e enviar ${res.allocated} indicações</button>`}
   </div>
   <div class="grid g4">
     ${kpi(`${res.allocated}/${PEOPLE.length}`, 'com indicação', `cobertura de ${pct(res.coverage)}`, 'ok')}
